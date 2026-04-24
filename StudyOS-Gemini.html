@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>StudyOS — Funpresp-Jud 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070709;
+  --surface: #0F0F14;
+  --surface2: #161620;
+  --border: #1E1E2A;
+  --border2: #2A2A3A;
+  --text: #E8E4FF;
+  --text2: #8880AA;
+  --text3: #4A4460;
+  --accent: #7B5EA7;
+  --accent2: #A87FD4;
+  --gold: #D4AF6A;
+  --gold2: #F0CC88;
+  --green: #4CAF82;
+  --red: #E05555;
+  --blue: #4A9EE8;
+  --orange: #E8874A;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Grain overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.4;
+}
+
+@keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes timerPulse { 0%,100%{box-shadow:0 0 0 0 rgba(123,94,167,0)} 50%{box-shadow:0 0 0 12px rgba(123,94,167,0.15)} }
+@keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+@keyframes barFill { from{width:0} to{width:var(--w)} }
+
+.fade-up { animation: fadeUp 0.35s ease forwards; }
+.fade-in { animation: fadeIn 0.3s ease forwards; }
+
+/* ===== HEADER ===== */
+#app-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+}
+.header-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.logo-main {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+.logo-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 1px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.dias-chip {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+  background: rgba(212,175,106,0.08);
+  border: 1px solid rgba(212,175,106,0.2);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+/* ===== TABS ===== */
+#nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 20px;
+}
+.nav-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display:none; }
+.nav-btn {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text3);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 12px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+.nav-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+.nav-btn:hover:not(.active) { color: var(--text2); }
+
+/* ===== CONTENT ===== */
+#content {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.card-sm { padding: 14px 16px; }
+.card-title {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.clickable { cursor: pointer; transition: transform 0.15s, border-color 0.2s; }
+.clickable:active { transform: scale(0.98); }
+.clickable:hover { border-color: var(--border2); }
+
+/* ===== POMODORO ===== */
+.pomodoro-ring {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  border: 3px solid var(--border);
+  margin: 0 auto 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: var(--surface2);
+}
+.pomodoro-ring.running { animation: timerPulse 2s ease infinite; border-color: var(--accent); }
+.pomodoro-ring.break-mode { border-color: var(--green); }
+#pomo-time {
+  font-family: var(--mono);
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+#pomo-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--text3);
+  margin-top: 6px;
+}
+.pomo-controls { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.pomo-btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 1px;
+}
+.pomo-btn:active { transform: scale(0.97); }
+.pomo-start { background: var(--accent); color: #fff; }
+.pomo-reset { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+.pomo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pomo-stat { background: var(--surface2); border-radius: 10px; padding: 12px; text-align: center; }
+.pomo-stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--accent2); }
+.pomo-stat-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.pomo-mode-btns { display: flex; gap: 8px; justify-content: center; margin-bottom: 16px; }
+.pomo-mode-btn { font-family: var(--mono); font-size: 10px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border2); background: none; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.pomo-mode-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* ===== DESEMPENHO ===== */
+.materia-perf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.materia-perf:last-child { border-bottom: none; }
+.perf-icon { font-size: 18px; width: 28px; text-align: center; flex-shrink: 0; }
+.perf-nome { font-size: 13px; font-weight: 600; margin-bottom: 5px; flex: 1; }
+.perf-bar-wrap { height: 6px; background: var(--surface2); border-radius: 3px; flex: 1; overflow: hidden; }
+.perf-bar { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.perf-num { font-family: var(--mono); font-size: 11px; color: var(--text2); min-width: 36px; text-align: right; }
+.perf-row { display: flex; align-items: center; gap: 8px; }
+.no-data { text-align: center; padding: 30px; color: var(--text3); font-size: 13px; }
+
+/* ===== SIMULADO ===== */
+.materia-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mat-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 18px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.mat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--c);
+}
+.mat-card:active { transform: scale(0.97); }
+.mat-card:hover { border-color: var(--border2); }
+.mat-icon { font-size: 22px; margin-bottom: 8px; }
+.mat-nome { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.mat-peso { font-size: 10px; }
+
+.questao-num { font-family: var(--mono); font-size: 10px; color: var(--text3); letter-spacing: 2px; margin-bottom: 12px; }
+.questao-texto { font-size: 15px; line-height: 1.75; color: var(--text); background: var(--surface2); border-radius: 10px; padding: 18px; margin-bottom: 20px; border-left: 3px solid var(--accent); }
+.resp-row { display: flex; gap: 10px; }
+.resp-btn {
+  flex: 1; padding: 14px; border-radius: 10px;
+  font-family: var(--sans); font-size: 14px; font-weight: 700;
+  border: 2px solid; cursor: pointer; transition: all 0.15s;
+}
+.resp-btn:active { transform: scale(0.97); }
+.btn-c { background: rgba(76,175,130,0.08); color: var(--green); border-color: var(--green); }
+.btn-e { background: rgba(224,85,85,0.08); color: var(--red); border-color: var(--red); }
+
+.result-box { padding: 16px; border-radius: 10px; margin-bottom: 14px; }
+.result-box.acerto { background: rgba(76,175,130,0.08); border: 2px solid var(--green); }
+.result-box.erro { background: rgba(224,85,85,0.08); border: 2px solid var(--red); }
+.result-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.result-title.acerto { color: var(--green); }
+.result-title.erro { color: var(--red); }
+.result-just { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+.progress-bar-sim { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent2); border-radius: 2px; transition: width 0.3s; }
+
+/* Relatório */
+.relatorio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.rel-card { background: var(--surface2); border-radius: 10px; padding: 14px; text-align: center; }
+.rel-val { font-family: var(--mono); font-size: 24px; font-weight: 700; }
+.rel-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.5px; }
+.questao-hist { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+.q-dot { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-family: var(--mono); font-weight: 700; }
+
+/* ===== PROFESSOR ===== */
+.chat-wrap { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; max-height: 420px; overflow-y: auto; padding-right: 4px; }
+.chat-wrap::-webkit-scrollbar { width: 3px; }
+.chat-wrap::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+.msg { max-width: 88%; padding: 13px 16px; border-radius: 14px; font-size: 14px; line-height: 1.65; animation: slideIn 0.25s ease; }
+.msg-prof { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 4px 14px 14px 14px; align-self: flex-start; }
+.msg-user { background: var(--accent); color: #fff; border-radius: 14px 4px 14px 14px; align-self: flex-end; }
+.msg-typing { display: flex; align-items: center; gap: 5px; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px 14px 14px 14px; align-self: flex-start; }
+.typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text3); animation: pulse 1.2s infinite; }
+.typing-dot:nth-child(2){animation-delay:0.2s}.typing-dot:nth-child(3){animation-delay:0.4s}
+
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input {
+  flex: 1; background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px;
+  color: var(--text); font-family: var(--sans); font-size: 14px; padding: 12px 14px;
+  outline: none; transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: var(--accent); }
+.chat-send { background: var(--accent); color: #fff; border: none; border-radius: 10px; width: 44px; cursor: pointer; font-size: 16px; flex-shrink: 0; transition: opacity 0.15s; }
+.chat-send:active { opacity: 0.8; }
+
+.prof-topic-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.prof-topic { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.15s; display: flex; align-items: center; gap: 8px; }
+.prof-topic:hover { border-color: var(--accent); color: var(--accent2); }
+.prof-topic:active { transform: scale(0.97); }
+
+/* ===== RESUMOS ===== */
+.resumo-box { background: var(--surface2); border-radius: 12px; padding: 20px; font-size: 14px; line-height: 1.8; color: var(--text); white-space: pre-wrap; border: 1px solid var(--border); }
+.resumo-loading { text-align: center; padding: 48px; color: var(--text3); }
+.resumo-loading .spin-icon { display: inline-block; font-size: 24px; animation: spin 1s linear infinite; margin-bottom: 12px; }
+
+/* ===== BUTTONS ===== */
+.btn-primary { width: 100%; padding: 14px; border-radius: 10px; background: var(--accent); color: #fff; border: none; font-family: var(--sans); font-size: 14px; font-weight: 700; cursor: pointer; transition: opacity 0.15s; }
+.btn-primary:active { opacity: 0.85; }
+.btn-secondary { padding: 12px 18px; border-radius: 10px; background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: all 0.15s; }
+.btn-secondary:active { opacity: 0.85; }
+.btn-back { background: none; border: none; color: var(--text3); font-family: var(--sans); font-size: 13px; cursor: pointer; padding: 0 0 16px 0; display: flex; align-items: center; gap: 5px; }
+.btn-back:hover { color: var(--text2); }
+
+/* ===== MISC ===== */
+.section-lbl { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--text3); text-transform: uppercase; margin-bottom: 12px; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.tag { font-family: var(--mono); font-size: 9px; padding: 3px 8px; border-radius: 4px; letter-spacing: 1px; }
+.tag-gold { background: rgba(212,175,106,0.1); color: var(--gold); border: 1px solid rgba(212,175,106,0.2); }
+.tag-accent { background: rgba(123,94,167,0.15); color: var(--accent2); border: 1px solid rgba(123,94,167,0.25); }
+.empty-msg { text-align: center; padding: 32px; color: var(--text3); font-size: 13px; line-height: 1.7; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div id="app-header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-main">StudyOS</span>
+      <span class="logo-badge">FUNPRESP</span>
+    </div>
+    <div class="header-right">
+      <span class="dias-chip">⏳ <span id="dias-num">—</span> dias</span>
+    </div>
+  </div>
+</div>
+
+<div id="nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="setAba('pomodoro')">⏱ Pomodoro</button>
+    <button class="nav-btn" onclick="setAba('desempenho')">📊 Desempenho</button>
+    <button class="nav-btn" onclick="setAba('simulado')">📝 Simulado</button>
+    <button class="nav-btn" onclick="setAba('professor')">🤖 Professor</button>
+    <button class="nav-btn" onclick="setAba('resumos')">🗂 Resumos</button>
+  </div>
+</div>
+
+<div id="content"></div>
+
+<script>
+// ============================================================
+// DADOS
+// ============================================================
+const MATERIAS = [
+  { id:"portugues",   nome:"Língua Portuguesa",      cor:"#D4AF6A", icone:"📝", peso:3 },
+  { id:"etica",       nome:"Ética e Integridade",     cor:"#4CAF82", icone:"⚖️", peso:2 },
+  { id:"atualidades", nome:"Atualidades",             cor:"#E8874A", icone:"🌐", peso:2 },
+  { id:"previdencia", nome:"Previdência Complementar",cor:"#A87FD4", icone:"🏛️", peso:2 },
+  { id:"ti",          nome:"Tecnologia da Informação",cor:"#4A9EE8", icone:"💻", peso:1 },
+  { id:"especificos", nome:"Conhecimentos Específicos",cor:"#E05555",icone:"🎯", peso:3 },
+];
+
+// ============================================================
+// ESTADO PERSISTIDO
+// ============================================================
+let st = {
+  desempenho: JSON.parse(localStorage.getItem("desempenho") || "{}"),
+  pomSessoes:  parseInt(localStorage.getItem("pomSessoes")  || "0"),
+  pomTempo:    parseInt(localStorage.getItem("pomTempo")    || "0"),
+};
+function salvar() {
+  localStorage.setItem("desempenho", JSON.stringify(st.desempenho));
+  localStorage.setItem("pomSessoes",  st.pomSessoes);
+  localStorage.setItem("pomTempo",    st.pomTempo);
+}
+
+// ============================================================
+// ESTADO VOLÁTIL
+// ============================================================
+let aba = "pomodoro";
+
+// Pomodoro
+let pomTimer = null;
+let pomSegs = 25*60;
+let pomRunning = false;
+let pomMode = "focus"; // focus | short | long
+let pomBreak = false;
+
+// Simulado
+let simState = null; // null | escolha | questao | relatorio
+
+// Professor
+let chatHistory = [];
+let profTema = null;
+
+// Resumos
+let resumoMateria = null;
+let resumoTexto = null;
+let resumoLoading = false;
+
+// ============================================================
+// UTILS
+// ============================================================
+function diasRestantes() {
+  return Math.max(0, Math.ceil((new Date("2026-07-05") - new Date()) / 86400000));
+}
+
+function formatTime(s) {
+  return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+}
+
+function taxaGlobal() {
+  let tot=0,ac=0;
+  Object.values(st.desempenho).forEach(m => { tot+=m.total||0; ac+=m.acertos||0; });
+  return tot>0 ? Math.round(ac/tot*100) : null;
+}
+
+function initMateria(id) {
+  if (!st.desempenho[id]) st.desempenho[id] = { total:0, acertos:0, historico:[] };
+}
+
+function registrarResposta(id, acertou) {
+  initMateria(id);
+  const m = st.desempenho[id];
+  m.total++;
+  if (acertou) m.acertos++;
+  m.historico = [...(m.historico||[]), acertou?1:0].slice(-30);
+  salvar();
+}
+
+// ============================================================
+// RENDER ROOT
+// ============================================================
+function setAba(nova) {
+  aba = nova;
+  simState = null;
+  resumoMateria = null;
+  resumoTexto = null;
+  resumoLoading = false;
+  document.querySelectorAll(".nav-btn").forEach((b,i) => {
+    b.classList.toggle("active", ["pomodoro","desempenho","simulado","professor","resumos"][i] === nova);
+  });
+  render();
+}
+
+function render() {
+  document.getElementById("dias-num").textContent = diasRestantes();
+  const c = document.getElementById("content");
+  c.innerHTML = "";
+  c.className = "fade-up";
+  void c.offsetWidth;
+  c.className = "fade-up";
+
+  if (aba==="pomodoro")    c.innerHTML = renderPomodoro();
+  else if (aba==="desempenho") c.innerHTML = renderDesempenho();
+  else if (aba==="simulado")   c.innerHTML = renderSimulado();
+  else if (aba==="professor")  c.innerHTML = renderProfessor();
+  else if (aba==="resumos")    c.innerHTML = renderResumos();
+
+  afterRender();
+}
+
+function afterRender() {
+  if (aba==="pomodoro") bindPomodoro();
+  if (aba==="professor") bindProfessor();
+}
+
+// ============================================================
+// POMODORO
+// ============================================================
+const POMO_MODES = { focus:{segs:25*60,label:"FOCO"}, short:{segs:5*60,label:"PAUSA CURTA"}, long:{segs:15*60,label:"PAUSA LONGA"} };
+
+function renderPomodoro() {
+  const modeLabel = pomBreak ? (pomMode==="short"?"PAUSA CURTA":"PAUSA LONGA") : "FOCO";
+  const totalMin = Math.round(st.pomTempo/60);
+
+  return `
+  <div style="padding:4px 0">
+    <div class="card" style="text-align:center">
+      <div class="pomo-mode-btns">
+        <button class="pomo-mode-btn${pomMode==='focus'?' active':''}" onclick="setPomMode('focus')">Foco 25'</button>
+        <button class="pomo-mode-btn${pomMode==='short'?' active':''}" onclick="setPomMode('short')">Pausa 5'</button>
+        <button class="pomo-mode-btn${pomMode==='long'?' active':''}" onclick="setPomMode('long')">Longa 15'</button>
+      </div>
+
+      <div class="pomodoro-ring${pomRunning?' running':''}${pomBreak?' break-mode':''}">
+        <div id="pomo-time">${formatTime(pomSegs)}</div>
+        <div id="pomo-label">${modeLabel}</div>
+      </div>
+
+      <div class="pomo-controls">
+        <button class="pomo-btn pomo-start" id="pomo-start-btn">${pomRunning?"⏸ PAUSAR":"▶ INICIAR"}</button>
+        <button class="pomo-btn pomo-reset" onclick="resetPom()">↺ RESET</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sessão de hoje</div>
+      <div class="pomo-stats">
+        <div class="pomo-stat">
+          <div class="pomo-stat-val">${st.pomSessoes}</div>
+          <div class="pomo-stat-lbl">Pomodoros</div>
+        </div>
+        <div class="pomo-stat">
+          <div class="pomo-stat-val">${totalMin}</div>
+          <div class="pomo-stat-lbl">Minutos</div>
+        </div>
+        <div class="pomo-stat">
+          <div class="pomo-stat-val">${taxaGlobal()!==null?taxaGlobal()+"%":"—"}</div>
+          <div class="pomo-stat-lbl">Acerto Geral</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-sm">
+      <div class="card-title">Dica da sessão</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">
+        💡 Com sessões de 25 min, seu cérebro consolida melhor a memória. Nos 5 min de pausa, levante, respire e não olhe para telas.
+      </div>
+    </div>
+  </div>`;
+}
+
+function bindPomodoro() {
+  document.getElementById("pomo-start-btn")?.addEventListener("click", togglePom);
+}
+
+function setPomMode(mode) {
+  pomMode = mode;
+  if (pomTimer) { clearInterval(pomTimer); pomTimer = null; pomRunning = false; }
+  pomSegs = POMO_MODES[mode].segs;
+  pomBreak = (mode !== "focus");
+  render();
+}
+
+function togglePom() {
+  if (pomRunning) {
+    clearInterval(pomTimer); pomTimer = null; pomRunning = false;
+  } else {
+    pomRunning = true;
+    pomTimer = setInterval(() => {
+      pomSegs--;
+      st.pomTempo++;
+      document.getElementById("pomo-time") && (document.getElementById("pomo-time").textContent = formatTime(pomSegs));
+      if (pomSegs <= 0) {
+        clearInterval(pomTimer); pomTimer = null; pomRunning = false;
+        if (!pomBreak) { st.pomSessoes++; salvar(); }
+        pomBreak = !pomBreak;
+        pomSegs = pomBreak ? POMO_MODES[pomMode==="focus"?"short":pomMode].segs : POMO_MODES["focus"].segs;
+        salvar();
+        render();
+      }
+    }, 1000);
+  }
+  const btn = document.getElementById("pomo-start-btn");
+  if (btn) btn.textContent = pomRunning ? "⏸ PAUSAR" : "▶ INICIAR";
+  const ring = document.querySelector(".pomodoro-ring");
+  if (ring) { ring.classList.toggle("running", pomRunning); ring.classList.toggle("break-mode", pomBreak); }
+}
+
+function resetPom() {
+  if (pomTimer) { clearInterval(pomTimer); pomTimer = null; }
+  pomRunning = false; pomBreak = false;
+  pomSegs = POMO_MODES[pomMode].segs;
+  render();
+}
+
+// ============================================================
+// DESEMPENHO
+// ============================================================
+function renderDesempenho() {
+  const temDados = Object.values(st.desempenho).some(m => m.total > 0);
+
+  let rows = MATERIAS.map(m => {
+    const d = st.desempenho[m.id] || {total:0, acertos:0};
+    const taxa = d.total > 0 ? Math.round(d.acertos/d.total*100) : null;
+    const corBar = taxa===null?"#2A2A3A": taxa>=70?"#4CAF82":taxa>=50?"#D4AF6A":"#E05555";
+    const w = taxa !== null ? taxa : 0;
+    return `
+    <div class="materia-perf">
+      <div class="perf-icon">${m.icone}</div>
+      <div style="flex:1">
+        <div class="perf-row">
+          <div class="perf-nome">${m.nome}</div>
+          <div class="perf-num">${taxa!==null?taxa+"%":"—"}</div>
+        </div>
+        <div class="perf-bar-wrap">
+          <div class="perf-bar" style="width:${w}%;background:${corBar}"></div>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:4px;font-family:var(--mono)">${d.total} questões · ${d.acertos||0} acertos</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const ta = taxaGlobal();
+
+  return `
+  <div>
+    <div class="card">
+      <div class="card-title">Performance por matéria</div>
+      ${temDados ? rows : '<div class="empty-msg">Nenhuma questão respondida ainda.<br>Vá em Simulado e comece a praticar!</div>'}
+    </div>
+
+    ${temDados ? `
+    <div class="card" style="text-align:center">
+      <div class="card-title">Taxa de acerto geral</div>
+      <div style="font-family:var(--mono);font-size:48px;font-weight:700;color:${ta>=70?"var(--green)":ta>=50?"var(--gold)":"var(--red)"}">${ta}%</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:6px">${ta>=70?"Excelente! Continue assim 🏆":ta>=50?"Bom progresso, foque nos pontos fracos 📈":"Revise as matérias mais erradas 💪"}</div>
+    </div>
+
+    <button class="btn-primary" onclick="resetDesempenho()" style="background:var(--surface2);color:var(--text3);border:1px solid var(--border2)">↺ Resetar estatísticas</button>
+    ` : ""}
+  </div>`;
+}
+
+function resetDesempenho() {
+  if (confirm("Resetar todas as estatísticas?")) {
+    st.desempenho = {};
+    salvar();
+    render();
+  }
+}
+
+// ============================================================
+// SIMULADO
+// ============================================================
+let simMateria = null;
+let simQuestoes = [];
+let simIdx = 0;
+let simRespostas = [];
+let simPerguntaAtual = null;
+let simGabarito = null;
+let simLoading = false;
+
+function renderSimulado() {
+  if (!simState) return renderSimEscolha();
+  if (simState==="loading") return renderSimLoading();
+  if (simState==="questao") return renderSimQuestao();
+  if (simState==="relatorio") return renderSimRelatorio();
+  return renderSimEscolha();
+}
+
+function renderSimEscolha() {
+  const cards = MATERIAS.map(m => `
+    <div class="mat-card clickable" style="--c:${m.cor}" onclick="iniciarSimulado('${m.id}')">
+      <div class="mat-icon">${m.icone}</div>
+      <div class="mat-nome">${m.nome}</div>
+      <div class="mat-peso" style="color:${m.cor};font-family:var(--mono);font-size:10px">${"★".repeat(m.peso)}${"☆".repeat(3-m.peso)} peso</div>
+    </div>`).join("");
+  return `
+  <div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Simulado com <strong style="color:var(--text)">5 questões</strong> no estilo CEBRASPE + relatório ao final:</div>
+    <div class="materia-grid">${cards}</div>
+  </div>`;
+}
+
+function renderSimLoading() {
+  return `<div class="card" style="text-align:center;padding:48px">
+    <div style="font-size:28px;animation:spin 1s linear infinite;display:inline-block;margin-bottom:16px">⚙</div>
+    <div style="color:var(--text2);font-size:14px">Gerando questão ${simIdx+1}/5...</div>
+  </div>`;
+}
+
+function renderSimQuestao() {
+  if (!simPerguntaAtual) return renderSimLoading();
+  const prog = ((simIdx)/5)*100;
+  return `
+  <div>
+    <button class="btn-back" onclick="voltarSimulado()">← Escolher matéria</button>
+    <div class="progress-bar-sim"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="card">
+      <div class="questao-num">QUESTÃO ${simIdx+1} DE 5 · CEBRASPE · ${MATERIAS.find(m=>m.id===simMateria)?.nome.toUpperCase()}</div>
+      <div class="questao-texto">${simPerguntaAtual.enunciado}</div>
+      ${simGabarito===null ? `
+        <div class="resp-row">
+          <button class="resp-btn btn-c" onclick="simResponder(true)">✓ CERTO</button>
+          <button class="resp-btn btn-e" onclick="simResponder(false)">✗ ERRADO</button>
+        </div>` : `
+        <div class="result-box ${window._simAcertou?'acerto':'erro'}">
+          <div class="result-title ${window._simAcertou?'acerto':'erro'}">${window._simAcertou?"✓ Acertou!":"✗ Errou!"}</div>
+          <div class="result-just"><strong>Gabarito: ${simGabarito?"CERTO":"ERRADO"}</strong>${simPerguntaAtual.justificativa?'<br><br>'+simPerguntaAtual.justificativa:''}</div>
+        </div>
+        <button class="btn-primary" onclick="simProxima()">${simIdx<4?"Próxima Questão →":"Ver Relatório →"}</button>
+      `}
+    </div>
+  </div>`;
+}
+
+function renderSimRelatorio() {
+  const total = simRespostas.length;
+  const acertos = simRespostas.filter(r=>r.acertou).length;
+  const taxa = Math.round(acertos/total*100);
+  const pontos = simRespostas.reduce((acc,r) => acc + (r.acertou?1:-1), 0);
+  const corTaxa = taxa>=70?"var(--green)":taxa>=50?"var(--gold)":"var(--red)";
+
+  const dots = simRespostas.map((r,i) => `
+    <div class="q-dot" style="background:${r.acertou?"rgba(76,175,130,0.15)":"rgba(224,85,85,0.15)"};color:${r.acertou?"var(--green)":"var(--red)"};border:1px solid ${r.acertou?"var(--green)":"var(--red)"}">${i+1}</div>
+  `).join("");
+
+  return `
+  <div>
+    <div class="card">
+      <div class="card-title">Relatório do simulado · ${MATERIAS.find(m=>m.id===simMateria)?.nome}</div>
+      <div class="relatorio-grid">
+        <div class="rel-card">
+          <div class="rel-val" style="color:${corTaxa}">${taxa}%</div>
+          <div class="rel-lbl">TAXA DE ACERTO</div>
+        </div>
+        <div class="rel-card">
+          <div class="rel-val" style="color:${pontos>=0?"var(--green)":"var(--red)"}">${pontos>0?"+":""}${pontos}</div>
+          <div class="rel-lbl">PONTOS CEBRASPE</div>
+        </div>
+        <div class="rel-card">
+          <div class="rel-val" style="color:var(--text)">${acertos}/${total}</div>
+          <div class="rel-lbl">ACERTOS</div>
+        </div>
+        <div class="rel-card">
+          <div class="rel-val" style="color:var(--text)">${total-acertos}</div>
+          <div class="rel-lbl">ERROS</div>
+        </div>
+      </div>
+      <div class="section-lbl">Questão por questão</div>
+      <div class="questao-hist">${dots}</div>
+    </div>
+
+    <div class="card card-sm">
+      <div class="card-title">Diagnóstico</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">
+        ${taxa>=70
+          ? "✅ Ótimo desempenho! Você está no caminho certo para essa matéria. Continue praticando para manter a consistência."
+          : taxa>=50
+          ? "⚠️ Desempenho regular. Revise os pontos em que errou e refaça questões similares antes da prova."
+          : "🔴 Precisa de atenção! Volte à teoria desta matéria e depois retome as questões. Use o Modo Professor para tirar dúvidas."}
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button class="btn-primary" style="flex:1" onclick="iniciarSimulado('${simMateria}')">Refazer Simulado</button>
+      <button class="btn-secondary" onclick="voltarSimulado()">Outra Matéria</button>
+    </div>
+  </div>`;
+}
+
+async function iniciarSimulado(id) {
+  simMateria = id;
+  simIdx = 0;
+  simRespostas = [];
+  simPerguntaAtual = null;
+  simGabarito = null;
+  simState = "loading";
+  render();
+  await carregarQuestao();
+}
+
+async function carregarQuestao() {
+  simState = "loading";
+  render();
+  const m = MATERIAS.find(x=>x.id===simMateria);
+  try {
+    const GEMINI_KEY = "AIzaSyAJG0Q_iSbcjL7NrCNCJYyofupEB3U5kZY";
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        contents:[{parts:[{text:`Crie uma questão CEBRASPE (Certo/Errado) sobre ${m.nome} para concurso público federal. Use situações realistas e elaboradas. Responda APENAS com JSON:\n{"enunciado":"texto completo da questão","gabarito":true,"justificativa":"explicação detalhada de por que é certo ou errado"}\nGabarito true=CERTO, false=ERRADO. Sem markdown, sem blocos de código.`}]}],
+        generationConfig:{maxOutputTokens:800,temperature:0.7}
+      })
+    });
+    const data = await res.json();
+    if (!data.candidates || data.candidates.length === 0) throw new Error("Sem resposta da IA: " + JSON.stringify(data));
+    let txt = (data.candidates[0]?.content?.parts?.[0]?.text || "").trim();
+    // Remove markdown code blocks se existir
+    txt = txt.replace(/```json[\s\S]*?```/g, m => m.slice(7, -3).trim());
+    txt = txt.replace(/```[\s\S]*?```/g, m => m.slice(3, -3).trim());
+    // Extrai só o JSON se houver texto antes/depois
+    const jsonMatch = txt.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error("JSON não encontrado na resposta: " + txt);
+    simPerguntaAtual = JSON.parse(jsonMatch[0]);
+    simGabarito = null;
+  } catch(e) {
+    console.error("Erro simulado:", e);
+    simPerguntaAtual = { enunciado:"Erro ao carregar questão: " + e.message, gabarito:true, justificativa:"Verifique o console para mais detalhes." };
+    simGabarito = null;
+  }
+  simState = "questao";
+  render();
+}
+
+function simResponder(opcao) {
+  if (simGabarito !== null) return;
+  simGabarito = simPerguntaAtual.gabarito;
+  const acertou = opcao === simGabarito;
+  window._simAcertou = acertou;
+  simRespostas.push({ acertou, questao: simIdx });
+  registrarResposta(simMateria, acertou);
+  render();
+}
+
+async function simProxima() {
+  simIdx++;
+  if (simIdx >= 5) { simState="relatorio"; render(); return; }
+  simPerguntaAtual = null;
+  simGabarito = null;
+  await carregarQuestao();
+}
+
+function voltarSimulado() {
+  simState = null; simMateria = null; simIdx = 0; simRespostas = [];
+  simPerguntaAtual = null; simGabarito = null;
+  render();
+}
+
+// ============================================================
+// PROFESSOR
+// ============================================================
+const PROF_TEMAS = [
+  { id:"portugues",   label:"Língua Portuguesa",       icone:"📝" },
+  { id:"etica",       label:"Ética Pública",            icone:"⚖️" },
+  { id:"previdencia", label:"Previdência Complementar", icone:"🏛️" },
+  { id:"ti",          label:"Tecnologia da Informação", icone:"💻" },
+  { id:"especificos", label:"Conhecimentos Específicos",icone:"🎯" },
+  { id:"livre",       label:"Pergunta Livre",           icone:"💬" },
+];
+
+function renderProfessor() {
+  if (!profTema) {
+    const temas = PROF_TEMAS.map(t => `
+      <div class="prof-topic clickable card-sm" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px" onclick="escolherTema('${t.id}')">
+        <span>${t.icone}</span><span>${t.label}</span>
+      </div>`).join("");
+    return `
+    <div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Escolha um tema ou faça uma pergunta livre ao professor IA:</div>
+      <div class="prof-topic-grid">${temas}</div>
+    </div>`;
+  }
+
+  const msgs = chatHistory.map(m => `
+    <div class="msg msg-${m.role==="user"?"user":"prof"}">${m.content}</div>
+  `).join("");
+
+  const tema = PROF_TEMAS.find(t=>t.id===profTema);
+
+  return `
+  <div>
+    <button class="btn-back" onclick="voltarProfessor()">← Trocar tema</button>
+    <div class="card card-sm" style="margin-bottom:12px;display:flex;align-items:center;gap:10px">
+      <span style="font-size:18px">${tema?.icone||"💬"}</span>
+      <div>
+        <div style="font-size:13px;font-weight:700">${tema?.label||"Pergunta Livre"}</div>
+        <div style="font-size:11px;color:var(--text3)">Professor IA · CEBRASPE</div>
+      </div>
+    </div>
+    <div class="card" style="padding:16px">
+      <div class="chat-wrap" id="chat-wrap">
+        ${chatHistory.length===0?'<div class="empty-msg" style="padding:20px">Faça sua pergunta! 👇</div>':msgs}
+      </div>
+      <div class="divider"></div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chat-input" placeholder="Digite sua dúvida..." onkeydown="if(event.key==='Enter')enviarMsg()">
+        <button class="chat-send" onclick="enviarMsg()">↑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function escolherTema(id) {
+  profTema = id;
+  chatHistory = [];
+  render();
+  // Mensagem inicial do professor
+  const tema = PROF_TEMAS.find(t=>t.id===id);
+  addMsgProf(`Olá! Sou seu professor de <strong>${tema?.label}</strong>. Pode perguntar sobre qualquer conceito, pedir exemplos, ou me dizer o que está com dificuldade. Como posso ajudar?`);
+}
+
+function addMsgProf(content) {
+  chatHistory.push({ role:"assistant", content });
+  renderChat();
+}
+
+function renderChat() {
+  const wrap = document.getElementById("chat-wrap");
+  if (!wrap) return;
+  const msgs = chatHistory.map(m => `
+    <div class="msg msg-${m.role==="user"?"user":"prof"}">${m.content}</div>
+  `).join("");
+  wrap.innerHTML = msgs || '<div class="empty-msg">Faça sua pergunta! 👇</div>';
+  wrap.scrollTop = wrap.scrollHeight;
+}
+
+async function enviarMsg() {
+  const inp = document.getElementById("chat-input");
+  if (!inp) return;
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+
+  chatHistory.push({ role:"user", content: txt });
+  renderChat();
+
+  // Typing indicator
+  const wrap = document.getElementById("chat-wrap");
+  if (wrap) {
+    wrap.innerHTML += `<div class="msg-typing" id="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+
+  const tema = PROF_TEMAS.find(t=>t.id===profTema);
+  const system = `Você é um professor especialista em concursos públicos brasileiros, focado em ${tema?.label||"concurso público"}. 
+Seu aluno está se preparando para o Funpresp-Jud 2026, banca CEBRASPE.
+Explique de forma clara, use exemplos práticos, mencione dicas específicas para o estilo CEBRASPE quando relevante.
+Seja direto e didático. Responda em português. Máximo 200 palavras por resposta.`;
+
+  const msgs = chatHistory.map(m => ({ role: m.role==="user"?"user":"assistant", content: m.content }));
+
+  try {
+    const GEMINI_KEY = "AIzaSyAJG0Q_iSbcjL7NrCNCJYyofupEB3U5kZY";
+    const contents = [];
+    contents.push({role:"user", parts:[{text: system}]});
+    contents.push({role:"model", parts:[{text:"Entendido! Estou pronto para ajudar."}]});
+    msgs.forEach(m => {
+      contents.push({role: m.role==="user"?"user":"model", parts:[{text: m.content}]});
+    });
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        contents,
+        generationConfig:{maxOutputTokens:600,temperature:0.7}
+      })
+    });
+    const data = await res.json();
+    const resposta = data.candidates?.[0]?.content?.parts?.[0]?.text || "Desculpe, não consegui responder. Tente novamente.";
+    document.getElementById("typing")?.remove();
+    chatHistory.push({ role:"assistant", content: resposta });
+  } catch(e) {
+    document.getElementById("typing")?.remove();
+    chatHistory.push({ role:"assistant", content: "Erro de conexão. Verifique sua internet e tente novamente." });
+  }
+  renderChat();
+}
+
+function bindProfessor() {
+  const wrap = document.getElementById("chat-wrap");
+  if (wrap) wrap.scrollTop = wrap.scrollHeight;
+}
+
+function voltarProfessor() {
+  profTema = null; chatHistory = []; render();
+}
+
+// ============================================================
+// RESUMOS
+// ============================================================
+function renderResumos() {
+  if (!resumoMateria) {
+    const cards = MATERIAS.map(m => `
+      <div class="mat-card clickable" style="--c:${m.cor}" onclick="gerarResumo('${m.id}')">
+        <div class="mat-icon">${m.icone}</div>
+        <div class="mat-nome">${m.nome}</div>
+        <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">GERAR RESUMO IA</div>
+      </div>`).join("");
+    return `
+    <div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:16px">Resumos gerados por IA, focados no edital do Funpresp-Jud 2026:</div>
+      <div class="materia-grid">${cards}</div>
+    </div>`;
+  }
+
+  if (resumoLoading) {
+    return `
+    <div>
+      <button class="btn-back" onclick="voltarResumos()">← Escolher matéria</button>
+      <div class="card" style="text-align:center;padding:48px">
+        <div class="resumo-loading">
+          <div class="spin-icon">⚙</div>
+          <div style="color:var(--text2);font-size:14px">Gerando resumo completo...</div>
+          <div style="color:var(--text3);font-size:12px;margin-top:6px">Isso pode levar alguns segundos</div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  const m = MATERIAS.find(x=>x.id===resumoMateria);
+  return `
+  <div>
+    <button class="btn-back" onclick="voltarResumos()">← Escolher matéria</button>
+    <div class="card card-sm" style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:18px">${m?.icone}</span>
+        <div style="font-size:14px;font-weight:700">${m?.nome}</div>
+      </div>
+      <span class="tag tag-accent">FUNPRESP 2026</span>
+    </div>
+    <div class="resumo-box">${resumoTexto||""}</div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button class="btn-primary" style="flex:1" onclick="gerarResumo('${resumoMateria}')">↺ Novo Resumo</button>
+      <button class="btn-secondary" onclick="voltarResumos()">Outra Matéria</button>
+    </div>
+  </div>`;
+}
+
+async function gerarResumo(id) {
+  resumoMateria = id;
+  resumoLoading = true;
+  resumoTexto = null;
+  render();
+
+  const m = MATERIAS.find(x=>x.id===id);
+  try {
+    const GEMINI_KEY = "AIzaSyAJG0Q_iSbcjL7NrCNCJYyofupEB3U5kZY";
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_KEY}`, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        contents:[{parts:[{text:`Crie um resumo completo e didático sobre ${m.nome} para o concurso Funpresp-Jud 2026 (banca CEBRASPE).
+
+O resumo deve:
+- Cobrir os principais pontos que caem na prova
+- Incluir dicas específicas para o estilo CEBRASPE
+- Destacar os tópicos mais cobrados
+- Ter exemplos práticos quando relevante
+- Ser objetivo e bem organizado com seções claras
+
+Use emojis como marcadores de seção. Escreva em texto corrido, sem markdown pesado. Máximo 400 palavras.`}]}],
+        generationConfig:{maxOutputTokens:1000,temperature:0.7}
+      })
+    });
+    const data = await res.json();
+    resumoTexto = data.candidates?.[0]?.content?.parts?.[0]?.text || "Erro ao gerar resumo.";
+  } catch(e) {
+    resumoTexto = "Erro de conexão. Verifique sua internet e tente novamente.";
+  }
+  resumoLoading = false;
+  render();
+}
+
+function voltarResumos() {
+  resumoMateria = null; resumoTexto = null; resumoLoading = false; render();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
